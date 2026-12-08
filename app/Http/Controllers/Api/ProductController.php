@@ -52,7 +52,7 @@ class ProductController extends Controller
 
         foreach (['single_image_1', 'single_image_2', 'single_image_3', 'single_image_4'] as $imageColumn) {
             $product->{$imageColumn} = $product->{$imageColumn}
-                ? asset('storage/product/' . $product->{$imageColumn})
+                ? asset('storage/product/single/' . $product->{$imageColumn})
                 : null;
         }
 
