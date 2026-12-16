@@ -43,6 +43,7 @@
                                         <th>Selling Price</th>
                                         <th>Offer %</th>
                                         <th>Final Price</th>
+                                        <th>Stock Revalue Count</th>
                                         <th>Stock</th>
                                         <th>Sold Out</th>
                                         <th>Stock Dependent</th>
@@ -66,6 +67,7 @@
                                             <td>{{ $rate->selling_price }}</td>
                                             <td>{{ $rate->offer_percentage }}</td>
                                             <td>{{ $rate->final_price }}</td>
+                                            <td>{{ $rate->stock_revalue_count ?? '—' }}</td>
                                             <td>{{ $rate->latestStockInfo ? $rate->latestStockInfo->current_stock : 0 }}</td>
                                             <td>{{ $rate->soldout_status ?? 'NO' }}</td>
                                             <td>{{ $rate->stock_dependent ?? 'NO' }}</td>
@@ -97,7 +99,7 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="12" class="text-center">No rates found</td>
+                                            <td colspan="13" class="text-center">No rates found</td>
                                         </tr>
                                     @endforelse
                                 </tbody>

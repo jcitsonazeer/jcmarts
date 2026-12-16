@@ -449,6 +449,7 @@ CREATE TABLE `rate_master` (
   `updated_by_id` int(11) DEFAULT NULL,
   `updated_date` datetime DEFAULT NULL,
   `selected_display` tinyint(1) NOT NULL DEFAULT 0,
+  `stock_revalue_count` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_product_uom` (`product_id`,`uom_id`),
   KEY `product_id` (`product_id`),

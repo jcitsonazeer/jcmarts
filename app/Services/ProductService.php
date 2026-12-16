@@ -68,6 +68,7 @@ class ProductService
                 'product_image',
                 'is_active',
                 'created_by_id',
+                'created_date',
                 'updated_by_id',
             ])
             ->with(['subCategory', 'brand', 'createdBy', 'updatedBy']);

@@ -9,9 +9,14 @@
                     <div class="card card-body">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h4 class="card-title">Product Management</h4>
-                            <a href="{{ route('admin.products.create') }}" class="btn btn-primary">
-                                <i class="fa fa-plus"></i> Add Product
-                            </a>
+                            <div>
+                                <a href="{{ route('admin.products.bulk-upload.index') }}" class="btn btn-success mr-2">
+                                    <i class="fa fa-upload"></i> Bulk Upload
+                                </a>
+                                <a href="{{ route('admin.products.create') }}" class="btn btn-primary">
+                                    <i class="fa fa-plus"></i> Add Product
+                                </a>
+                            </div>
                         </div>
 
                         @if (session('success'))

@@ -32,6 +32,7 @@ use App\Http\Controllers\AdminDeliveryController;
 use App\Http\Controllers\AdminDeliveryChargeController;
 use App\Http\Controllers\FrontendPageController;
 use App\Http\Controllers\AdminPromoTileController;
+use App\Http\Controllers\ProductBulkUploadController;
 
 Route::get('/', [FrontendController::class, 'index'])->name('frontend.home');
 Route::get('/products', [FrontendProductController::class, 'index'])->name('frontend.products');
@@ -90,6 +91,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('sub-categories', SubCategoryController::class);
         Route::resource('brands', BrandController::class);
         Route::resource('customers', CustomerController::class);
+        Route::get('products/bulk-upload', [ProductBulkUploadController::class, 'index'])->name('products.bulk-upload.index');
+        Route::get('products/bulk-upload/template', [ProductBulkUploadController::class, 'template'])->name('products.bulk-upload.template');
+        Route::get('products/bulk-upload/preview-image', [ProductBulkUploadController::class, 'imagePreview'])->name('products.bulk-upload.preview-image');
+        Route::post('products/bulk-upload/preview', [ProductBulkUploadController::class, 'preview'])->name('products.bulk-upload.preview');
+        Route::post('products/bulk-upload/commit', [ProductBulkUploadController::class, 'commit'])->name('products.bulk-upload.commit');
         Route::resource('products', ProductController::class);
         Route::get('product-images', [ProductImageController::class, 'index'])->name('product-images.index');
         Route::get('product-images/create', [ProductImageController::class, 'create'])->name('product-images.create');
@@ -162,3 +168,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('promo-tiles/{promoTile}/products/{productId}', [AdminPromoTileController::class, 'destroyProduct'])->name('promo-tiles.products.destroy');
     });
 });
+
+
+
+

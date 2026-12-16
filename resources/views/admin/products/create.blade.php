@@ -27,99 +27,121 @@
                         <form method="POST" action="{{ route('admin.products.store') }}" enctype="multipart/form-data">
                             @csrf
 
-                            <div class="form-group row">
-                                <div class="col-md-6">
-                                    <label>Sub Category <span class="text-danger">*</span></label>
-                                    <input
-                                        type="text"
-                                        name="sub_category_name"
-                                        class="form-control"
-                                        list="sub-category-options"
-                                        value="{{ old('sub_category_name') }}"
-                                        placeholder="Type or select sub category"
-                                        autocomplete="off"
-                                        required
-                                    >
-                                    <datalist id="sub-category-options">
-                                        @foreach($subCategories as $subCategory)
-                                            <option value="{{ $subCategory->sub_category_name }}"></option>
-                                        @endforeach
-                                    </datalist>
-                                    @error('sub_category_name')
-                                        <small class="text-danger">{{ $message }}</small>
-                                    @enderror
-                                </div>
-                                <div class="col-md-6">
-                                    <label>Brand</label>
-                                    <input
-                                        type="text"
-                                        name="brand_name"
-                                        class="form-control"
-                                        list="brand-options"
-                                        value="{{ old('brand_name') }}"
-                                        placeholder="Type or select brand"
-                                        autocomplete="off"
-                                    >
-                                    <datalist id="brand-options">
-                                        @foreach($brands as $brand)
-                                            <option value="{{ $brand->brand_name }}"></option>
-                                        @endforeach
-                                    </datalist>
-                                    @error('brand_name')
-                                        <small class="text-danger">{{ $message }}</small>
-                                    @enderror
-                                </div>
-                            </div>
+                            @include('admin.products.form-tabs')
 
-                            <div class="form-group row">
-                                <div class="col-md-6">
-                                    <label>Product Name <span class="text-danger">*</span></label>
-                                    <input type="text" name="product_name" class="form-control" value="{{ old('product_name') }}" required>
-                                </div>
-                            </div>
-
-                            <div class="form-group row">
-                                <div class="col-md-6">
-                                    <label>Product Image</label>
-                                    <input type="file" id="product_image_input" name="product_image" class="form-control" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
-                                    <small class="text-muted d-block">Allowed: JPG, JPEG, PNG (max 600 KB)</small>
-                                    <small class="text-muted">Preview and upload size: 500 x 500 px</small>
-                                    @error('product_image')
-                                        <small class="text-danger d-block">{{ $message }}</small>
-                                    @enderror
-                                    @php($defaultImage = asset('assets/admin/images/no_image.png'))
-                                    <div class="mt-2">
-                                        <img id="product_image_preview"
-                                             src="{{ $defaultImage }}"
-                                             alt="Product Preview"
-                                             style="width: 500px; height: 500px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd;"
-                                             onerror="this.onerror=null;this.src='{{ $defaultImage }}';">
+                            <section id="product-panel-details" data-product-panel>
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <label for="product-category">Category</label>
+                                        <input id="product-category" type="text" class="form-control" list="product-category-options"
+                                            value="{{ $categories->firstWhere('id', old('category_id'))?->category_name }}"
+                                            placeholder="Type or select category" autocomplete="off" required>
+                                        <input id="product-category-id" type="hidden" name="category_id" value="{{ old('category_id') }}">
+                                        <datalist id="product-category-options">
+                                            @foreach ($categories as $category)
+                                                <option value="{{ $category->category_name }}" data-category-id="{{ $category->id }}"></option>
+                                            @endforeach
+                                        </datalist>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="product-subcategory">Subcategory</label>
+                                        <select id="product-subcategory" name="sub_category_id" class="form-control" required>
+                                            <option value="">Select subcategory</option>
+                                            @foreach($subCategories as $subCategory)
+                                                <option value="{{ $subCategory->id }}" data-category="{{ $subCategory->category_id }}"
+                                                    @selected(old('sub_category_id') == $subCategory->id)>{{ $subCategory->sub_category_name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label>Brand</label>
+                                        <input
+                                            type="text"
+                                            name="brand_name"
+                                            class="form-control"
+                                            list="brand-options"
+                                            value="{{ old('brand_name') }}"
+                                            placeholder="Type or select brand"
+                                            autocomplete="off"
+                                        >
+                                        <datalist id="brand-options">
+                                            @foreach($brands as $brand)
+                                                <option value="{{ $brand->brand_name }}"></option>
+                                            @endforeach
+                                        </datalist>
+                                        @error('brand_name')
+                                            <small class="text-danger">{{ $message }}</small>
+                                        @enderror
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <label>Status <span class="text-danger">*</span></label>
-                                    <select name="is_active" class="form-control" required>
-                                        <option value="1" {{ old('is_active', '1') == '1' ? 'selected' : '' }}>Active</option>
-                                        <option value="0" {{ old('is_active') == '0' ? 'selected' : '' }}>Inactive</option>
-                                    </select>
-                                </div>
-                            </div>
 
-                            <div class="form-group row">
-                                <div class="col-md-6">
-                                    <label>Description</label>
-                                    <textarea name="description" class="form-control" rows="4">{{ old('description') }}</textarea>
+                                <div class="form-group row">
+                                    <div class="col-md-6">
+                                        <label>Product Name <span class="text-danger">*</span></label>
+                                        <input type="text" name="product_name" class="form-control" value="{{ old('product_name') }}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label>Status <span class="text-danger">*</span></label>
+                                        <select name="is_active" class="form-control" required>
+                                            <option value="1" {{ old('is_active', '1') == '1' ? 'selected' : '' }}>Active</option>
+                                            <option value="0" {{ old('is_active') == '0' ? 'selected' : '' }}>Inactive</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <label>Warranty Info</label>
-                                    <textarea name="warranty_info" class="form-control" rows="4">{{ old('warranty_info') }}</textarea>
-                                </div>
-                            </div>
 
-                            <div class="form-group row">
-                                <div class="col-12">
-                                    <button type="submit" class="btn btn-primary mr-2"><i class="fa fa-save"></i> Submit</button>
-                                    <button type="reset" class="btn btn-warning mr-2"><i class="fa fa-refresh"></i> Reset</button>
+                                <div class="form-group row">
+                                    <div class="col-md-6">
+                                        <label>Description</label>
+                                        <textarea name="description" class="form-control" rows="2">{{ old('description') }}</textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label>Warranty Info</label>
+                                        <textarea name="warranty_info" class="form-control" rows="2">{{ old('warranty_info') }}</textarea>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section id="product-panel-images" data-product-panel>
+                                <div class="form-group row">
+                                    <div class="col-md-6">
+                                        <label for="product_image_input">Main image</label>
+                                        <input type="file" id="product_image_input" name="product_image" class="form-control" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                                        <small class="text-muted d-block">Allowed: JPG, JPEG, PNG (max 600 KB)</small>
+                                        <small class="text-muted">Preview and upload size: 500 x 500 px</small>
+                                        @error('product_image')
+                                            <small class="text-danger d-block">{{ $message }}</small>
+                                        @enderror
+                                        <img id="product_image_preview" alt="Selected main image" class="mt-2 rounded border"
+                                             style="width: 96px; height: 96px; object-fit: cover;" hidden>
+                                    </div>
+
+                                </div>
+
+                                <div class="form-group">
+                                    <p class="mb-2">Gallery images <span class="text-muted">(optional, up to four)</span></p>
+                                    <div class="row">
+                                        @for ($slot = 1; $slot <= 4; $slot++)
+                                            <div class="col-md-6 col-xl-3 mb-2">
+                                                <label for="single_image_{{ $slot }}">Gallery image {{ $slot }}</label>
+                                                <input id="single_image_{{ $slot }}" name="single_image_{{ $slot }}" class="form-control" type="file"
+                                                    accept=".jpg,.jpeg,.png" data-gallery-preview="gallery-preview-{{ $slot }}">
+                                                <img id="gallery-preview-{{ $slot }}" alt="Gallery image {{ $slot }} preview" class="mt-2 rounded border"
+                                                    style="width: 96px; height: 96px; object-fit: cover;" hidden>
+                                            </div>
+                                        @endfor
+                                    </div>
+                                    <small class="text-muted">JPG, JPEG or PNG. Maximum 600 KB per image.</small>
+                                </div>
+                            </section>
+
+                            <section id="product-panel-pricing" data-product-panel>
+                                @include('admin.products.unit-pricing')
+                            </section>
+
+
+                            <div class="border-top py-2 bg-white" style="position: sticky; bottom: 0; z-index: 2;">
+                                <div>
+                                    <button type="submit" class="btn btn-primary mr-2"><i class="fa fa-save"></i> Save Product</button>
                                     <a href="{{ route('admin.products.index') }}" class="btn btn-secondary"><i class="fa fa-times"></i> Cancel</a>
                                 </div>
                             </div>
@@ -132,14 +154,23 @@
 </div>
 @push('scripts')
 <script>
+@include('admin.products.form-tabs-script')
+
+@include('admin.products.category-script')
+
+@include('admin.products.unit-pricing-script')
+
+@include('admin.products.gallery-preview-script')
+
 const productImageInput = document.getElementById('product_image_input');
 const productImagePreview = document.getElementById('product_image_preview');
 const productPreviewWidth = 500;
 const productPreviewHeight = 500;
-const defaultProductImage = @json($defaultImage);
 
 productImageInput?.addEventListener('change', function (event) {
     const file = event.target.files && event.target.files[0];
+    productImagePreview.hidden = true;
+    productImagePreview.removeAttribute('src');
     if (!file) {
         return;
     }
@@ -147,7 +178,6 @@ productImageInput?.addEventListener('change', function (event) {
     if (file.size > maxFileSize) {
         alert('Image size must not exceed 600 KB.');
         productImageInput.value = '';
-        productImagePreview.src = defaultProductImage;
         return;
     }
     const allowedTypes = ['image/jpeg', 'image/png'];
@@ -156,7 +186,6 @@ productImageInput?.addEventListener('change', function (event) {
     if (!allowedTypes.includes(file.type) || !isAllowedExtension) {
         alert('Please select only JPG, JPEG, or PNG image.');
         productImageInput.value = '';
-        productImagePreview.src = defaultProductImage;
         return;
     }
     const reader = new FileReader();
@@ -199,6 +228,7 @@ productImageInput?.addEventListener('change', function (event) {
             const quality = isPng ? undefined : 0.9;
 
             productImagePreview.src = canvas.toDataURL(outputType, quality);
+            productImagePreview.hidden = false;
             canvas.toBlob(function (blob) {
                 if (!blob) {
                     return;
