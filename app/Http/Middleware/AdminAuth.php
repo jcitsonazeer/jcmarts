@@ -18,8 +18,12 @@ class AdminAuth
     public function handle(Request $request, Closure $next): Response
     {
         $adminId = $request->session()->get('admin_id');
+        $isPreviewImage = $request->routeIs('admin.products.bulk-upload.preview-image');
 
         if (!$adminId) {
+            if ($isPreviewImage) {
+                abort(403, 'Unauthorized.');
+            }
             return redirect()->route('admin.login');
         }
 
@@ -37,6 +41,9 @@ class AdminAuth
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
+            if ($isPreviewImage) {
+                abort(403, 'Unauthorized.');
+            }
             return redirect()->route('admin.login')
                 ->with('error', 'Your session is no longer valid. Please login again.');
         }
@@ -50,6 +57,9 @@ class AdminAuth
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
+            if ($isPreviewImage) {
+                abort(403, 'Unauthorized.');
+            }
             return redirect()->route('admin.login')
                 ->with('error', 'Your account was signed in elsewhere. Please login again.');
         }

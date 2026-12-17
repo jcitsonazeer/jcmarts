@@ -85,13 +85,14 @@
                                                         $imgName = $row[$field] ?? '';
                                                         $previewName = $row['image_preview'][$field] ?? null;
                                                         $previewUrl = $previewName ? route('admin.products.bulk-upload.preview-image', ['token' => $token, 'name' => $previewName], false) : null;
+                                                        $previewSrc = $row['image_data'][$field] ?? $previewUrl;
                                                     @endphp
                                                     @if (!empty($imgName))
                                                         <div class="mb-1">
                                                             <small class="text-muted">{{ $label }}:</small>
-                                                            @if (!empty($previewUrl))
-                                                                <a href="{{ $previewUrl }}" target="_blank" title="{{ $imgName }}">
-                                                                    <img src="{{ $previewUrl }}" alt="{{ $label }}" style="width:40px;height:40px;object-fit:cover;border:1px solid #ccc;border-radius:4px;">
+                                                            @if (!empty($previewSrc))
+                                                                <a href="{{ $previewSrc }}" target="_blank" title="{{ $imgName }}">
+                                                                    <img src="{{ $previewSrc }}" alt="{{ $label }}" style="width:40px;height:40px;object-fit:cover;border:1px solid #ccc;border-radius:4px;">
                                                                 </a>
                                                             @else
                                                                 <span class="text-danger small">{{ $imgName }}</span>

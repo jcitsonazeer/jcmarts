@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -69,7 +69,7 @@
 
                     <!-- Dashboard -->
                     <li class="nav-item">
-                        <a href="" class="nav-link">
+                        <a href="{{ route('admin.dashboard') }}" class="nav-link">
                             <i class="ti-home menu-icon"></i>
                             <span class="menu-title">Dashboard</span>
                         </a>
@@ -332,3 +332,4 @@ document.addEventListener('DOMContentLoaded', function () {
 
 </body>
 </html>
+

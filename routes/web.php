@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoryController;
@@ -33,6 +33,7 @@ use App\Http\Controllers\AdminDeliveryChargeController;
 use App\Http\Controllers\FrontendPageController;
 use App\Http\Controllers\AdminPromoTileController;
 use App\Http\Controllers\ProductBulkUploadController;
+use App\Http\Controllers\AdminDashboardController;
 
 Route::get('/', [FrontendController::class, 'index'])->name('frontend.home');
 Route::get('/products', [FrontendProductController::class, 'index'])->name('frontend.products');
@@ -87,6 +88,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('logout', [AdminAuthController::class, 'logout'])->name('logout');
 
     Route::middleware('admin.auth')->group(function () {
+        Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::resource('categories', CategoryController::class);
         Route::resource('sub-categories', SubCategoryController::class);
         Route::resource('brands', BrandController::class);
@@ -168,6 +170,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('promo-tiles/{promoTile}/products/{productId}', [AdminPromoTileController::class, 'destroyProduct'])->name('promo-tiles.products.destroy');
     });
 });
+
 
 
 

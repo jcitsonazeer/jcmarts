@@ -82,6 +82,7 @@ class ProductBulkUploadController extends Controller
         }
 
         $result = $this->bulkUploadService->validateRows($rows, $token, $imageMap, $hasZip);
+        $previewRows = $this->attachPreviewDataUris($result['rows'], $token);
 
         $batch = [
             'token' => $token,
@@ -103,9 +104,47 @@ class ProductBulkUploadController extends Controller
             'token' => $token,
             'originalName' => $file->getClientOriginalName(),
             'zipName' => $zipFile ? $zipFile->getClientOriginalName() : null,
-            'rows' => $result['rows'],
+            'rows' => $previewRows,
             'summary' => $result['summary'],
         ]);
+    }
+
+    private function attachPreviewDataUris(array $rows, string $token): array
+    {
+        $dir = $this->bulkUploadService->batchImagesDir($token);
+        foreach ($rows as &$row) {
+            $row['image_data'] = [];
+            $preview = is_array($row['image_preview'] ?? null) ? $row['image_preview'] : [];
+            foreach (ProductBulkUploadService::IMAGE_FIELDS as $field) {
+                $name = $preview[$field] ?? null;
+                if (!$name) {
+                    $row['image_data'][$field] = null;
+                    continue;
+                }
+                $path = $dir . DIRECTORY_SEPARATOR . basename((string) $name);
+                $realDir = realpath($dir);
+                $realPath = is_file($path) ? realpath($path) : false;
+                if ($realDir === false || $realPath === false) {
+                    $row['image_data'][$field] = null;
+                    continue;
+                }
+                $realDirNorm = rtrim(str_replace('\\', '/', strtolower($realDir)), '/') . '/';
+                $realPathNorm = str_replace('\\', '/', strtolower($realPath));
+                if (strpos($realPathNorm, $realDirNorm) !== 0) {
+                    $row['image_data'][$field] = null;
+                    continue;
+                }
+                $data = @file_get_contents($realPath);
+                if ($data === false || $data === '') {
+                    $row['image_data'][$field] = null;
+                    continue;
+                }
+                $mime = @mime_content_type($realPath) ?: 'image/png';
+                $row['image_data'][$field] = 'data:' . $mime . ';base64,' . base64_encode($data);
+            }
+        }
+        unset($row);
+        return $rows;
     }
 
     public function imagePreview(Request $request)
@@ -146,7 +185,10 @@ class ProductBulkUploadController extends Controller
             abort(404);
         }
 
+        $mime = @mime_content_type($realPath) ?: 'application/octet-stream';
+
         return response()->file($realPath, [
+            'Content-Type' => $mime,
             'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
             'Pragma' => 'no-cache',
         ]);
@@ -186,7 +228,7 @@ class ProductBulkUploadController extends Controller
                 'token' => $token,
                 'originalName' => $batch['original_name'] ?? '',
                 'zipName' => $batch['zip_name'] ?? null,
-                'rows' => $rows,
+                'rows' => $this->attachPreviewDataUris($rows, $token),
                 'summary' => $summary,
                 'commitError' => 'Cannot proceed: please fix the errors shown below and re-upload the file.',
             ]);
@@ -199,11 +241,12 @@ class ProductBulkUploadController extends Controller
             $batch['rows'] = $fresh['rows'];
             $batch['summary'] = $fresh['summary'];
             $this->storeBatch($token, $batch);
+            $freshRows = $fresh['rows'] ?? $rows;
             return view('admin.products.bulk_upload_preview', [
                 'token' => $token,
                 'originalName' => $batch['original_name'] ?? '',
                 'zipName' => $batch['zip_name'] ?? null,
-                'rows' => $fresh['rows'] ?? $rows,
+                'rows' => $this->attachPreviewDataUris($freshRows, $token),
                 'summary' => $fresh['summary'] ?? $summary,
                 'commitError' => $e->getMessage(),
             ]);
