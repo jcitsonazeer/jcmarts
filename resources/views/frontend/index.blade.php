@@ -227,7 +227,7 @@
 <div class="subtitile">
 <div class="subtitle-part-image"></div>  
 <div class="subtitile1" data-aos="zoom-in-right"  data-aos-offset="200" data-aos-duration="500">Free delivery</div>
-<div class="subtitile2" data-aos="zoom-in-left"  data-aos-offset="200" data-aos-duration="500">Order over Rs.500</div>
+<div class="subtitile2" data-aos="zoom-in-left"  data-aos-offset="200" data-aos-duration="500">Order over Rs.1500</div>
 </div>
 </div>
 </div>
