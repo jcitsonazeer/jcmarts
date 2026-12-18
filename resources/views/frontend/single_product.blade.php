@@ -94,7 +94,6 @@
                     <ul class="nav nav-tabs">
                         <li class="active"><a href="#tab-description" data-toggle="tab">Description</a></li>
                         <li><a href="#tab-specification" data-toggle="tab">Specification</a></li>
-                        <li><a href="#tab-review" data-toggle="tab">Reviews (0)</a></li>
                     </ul>
 
                     <div class="tab-content">
@@ -120,14 +119,6 @@
                                 </tr>
                                 </tbody>
                             </table>
-                        </div>
-
-                        <div class="tab-pane" id="tab-review">
-                            <form class="form-horizontal" id="form-review">
-                                <div id="review"></div>
-                                <h2>Write a review</h2>
-                                Please <a href="javascript:void(0);">login</a> or <a href="javascript:void(0);">register</a> to review
-                            </form>
                         </div>
                     </div>
                 </div>
