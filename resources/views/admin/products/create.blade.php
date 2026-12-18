@@ -46,7 +46,7 @@
                                     <div class="col-md-4">
                                         <label for="product-subcategory">Subcategory</label>
                                         <select id="product-subcategory" name="sub_category_id" class="form-control" required>
-                                            <option value="">Select subcategory</option>
+                                            <option value=">Select subcategory</option>
                                             @foreach($subCategories as $subCategory)
                                                 <option value="{{ $subCategory->id }}" data-category="{{ $subCategory->category_id }}"
                                                     @selected(old('sub_category_id') == $subCategory->id)>{{ $subCategory->sub_category_name }}</option>

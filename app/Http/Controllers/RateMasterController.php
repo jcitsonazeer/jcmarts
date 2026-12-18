@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
 
 class RateMasterController extends Controller
 {
+    use BulkDeletes;
     protected $rateMasterService;
 
     public function __construct(RateMasterService $rateMasterService)
@@ -287,6 +288,23 @@ class RateMasterController extends Controller
 
         return redirect()->route('admin.rate-masters.index')
             ->with('success', 'Rate deleted successfully');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        return $this->runBulkDelete($request, 'admin.rate-masters.index');
+    }
+
+    private function performBulkDelete(int $id): array
+    {
+        $rate = \App\Models\RateMaster::with(['product', 'uom'])->find($id);
+        if (!$rate) {
+            return ['ok' => false, 'name' => '#' . $id, 'reason' => 'Record not found.'];
+        }
+        $name = ($rate->product ? $rate->product->product_name : 'Rate #' . $id)
+            . ' / ' . ($rate->uom ? ($rate->uom->primary_uom . '-' . $rate->uom->secondary_uom) : 'UOM');
+        $this->rateMasterService->delete($id);
+        return ['ok' => true, 'name' => $name];
     }
 
     private function isFilled($value)

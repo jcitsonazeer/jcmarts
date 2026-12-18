@@ -17,6 +17,12 @@
                                     <i class="fa fa-plus"></i> Add Product
                                 </a>
                             </div>
+                        <form id="bulk-delete-form" action="{{ route('admin.products.bulk-destroy') }}" method="POST" class="js-bulk-delete-form mb-2">
+                            @csrf
+                            <button type="submit" class="btn btn-danger btn-sm js-bulk-delete-btn" disabled>
+                                <i class="fa fa-trash"></i> Delete Selected (<span class="js-selected-count">0</span>)
+                            </button>
+                        </form>
                         </div>
 
                         @if (session('success'))
@@ -50,7 +56,8 @@
                             <table class="table table-striped table-bordered">
                                 <thead class="thead-dark">
                                     <tr>
-                                        <th>ID</th>
+                                                <th width="40"><input type="checkbox" class="js-select-all" form="bulk-delete-form" title="Select all"></th>
+                                                <th>ID</th>
                                         <th>Sub Category</th>
                                         <th>Brand</th>
                                         <th>Product Name</th>
@@ -70,6 +77,7 @@
                                                 : $defaultImage;
                                         @endphp
                                         <tr>
+                                            <td><input type="checkbox" class="js-row-check" name="ids[]" value="{{ $product->id }}" form="bulk-delete-form"></td>
                                             <td>{{ $products->firstItem() + $loop->index }}</td>
                                             <td>{{ $product->subCategory ? $product->subCategory->sub_category_name : '-' }}</td>
                                             <td>{{ $product->brand ? $product->brand->brand_name : '-' }}</td>
@@ -110,7 +118,7 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="9" class="text-center">No products found</td>
+                                            <td colspan="10" class="text-center">No products found</td>
                                         </tr>
                                     @endforelse
                                 </tbody>
@@ -127,4 +135,8 @@
         </div>
     </div>
 </div>
+@include('admin.partials.bulk_delete')
 @endsection
+
+
+

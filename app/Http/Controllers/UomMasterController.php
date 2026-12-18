@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
 
 class UomMasterController extends Controller
 {
+    use BulkDeletes;
     protected $uomMasterService;
 
     public function __construct(UomMasterService $uomMasterService)
@@ -124,6 +125,25 @@ class UomMasterController extends Controller
 
         return redirect()->route('admin.uom-masters.index')
             ->with('success', 'UOM deleted successfully');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        return $this->runBulkDelete($request, 'admin.uom-masters.index');
+    }
+
+    private function performBulkDelete(int $id): array
+    {
+        $uom = \App\Models\UomMaster::find($id);
+        if (!$uom) {
+            return ['ok' => false, 'name' => '#' . $id, 'reason' => 'Record not found.'];
+        }
+        $name = trim(($uom->primary_uom ?? '') . ' / ' . ($uom->secondary_uom ?? ''));
+        if ($this->uomMasterService->hasRates($id)) {
+            return ['ok' => false, 'name' => $name, 'reason' => 'Used in Rate Master.'];
+        }
+        $this->uomMasterService->delete($id);
+        return ['ok' => true, 'name' => $name];
     }
 
     private function normalizeUomName($name)

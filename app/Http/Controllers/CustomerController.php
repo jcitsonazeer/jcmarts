@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
+    use BulkDeletes;
     protected CustomerService $customerService;
 
     public function __construct(CustomerService $customerService)
@@ -90,6 +91,25 @@ class CustomerController extends Controller
 
         return redirect()->route('admin.customers.index')
             ->with('success', 'Customer deleted successfully');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        return $this->runBulkDelete($request, 'admin.customers.index');
+    }
+
+    private function performBulkDelete(int $id): array
+    {
+        $customer = \App\Models\Customer::find($id);
+        if (!$customer) {
+            return ['ok' => false, 'name' => '#' . $id, 'reason' => 'Record not found.'];
+        }
+        $name = $customer->name ?: ('#' . $id);
+        if (!$this->customerService->canDelete($id)) {
+            return ['ok' => false, 'name' => $name, 'reason' => 'Has addresses, orders, or wishlist items.'];
+        }
+        $this->customerService->delete($id);
+        return ['ok' => true, 'name' => $name];
     }
 
     private function cleanCustomerInput(Request $request): void

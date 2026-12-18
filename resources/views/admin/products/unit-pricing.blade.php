@@ -13,7 +13,7 @@
             <div class="col-md-6">
                 <label for="product-primary-uom">Primary UOM <span class="text-danger">*</span></label>
                 <select id="product-primary-uom" name="primary_uom" class="form-control">
-                    <option value="">Select Primary UOM</option>
+                    <option value=">Select Primary UOM</option>
                     @foreach ($unitGroups->keys() as $primary)
                         <option value="{{ $primary }}" @selected((string) old('primary_uom', $initialPrimary) === (string) $primary)>{{ $primary }}</option>
                     @endforeach

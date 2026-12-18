@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 
 class IndexBannerController extends Controller
 {
+    use BulkDeletes;
     protected $indexBannerService;
 
     public function __construct(IndexBannerService $indexBannerService)
@@ -107,5 +108,20 @@ class IndexBannerController extends Controller
 
         return redirect()->route('admin.index-banners.index')
             ->with('success', 'Banner deleted successfully');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        return $this->runBulkDelete($request, 'admin.index-banners.index');
+    }
+
+    private function performBulkDelete(int $id): array
+    {
+        $banner = \App\Models\IndexBanner::find($id);
+        if (!$banner) {
+            return ['ok' => false, 'name' => '#' . $id, 'reason' => 'Record not found.'];
+        }
+        $this->indexBannerService->delete($id);
+        return ['ok' => true, 'name' => 'Banner #' . $id];
     }
 }

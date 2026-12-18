@@ -89,15 +89,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware('admin.auth')->group(function () {
         Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::post('categories/bulk-destroy', [CategoryController::class, 'bulkDestroy'])->name('categories.bulk-destroy');
         Route::resource('categories', CategoryController::class);
+        Route::post('sub-categories/bulk-destroy', [SubCategoryController::class, 'bulkDestroy'])->name('sub-categories.bulk-destroy');
         Route::resource('sub-categories', SubCategoryController::class);
+        Route::post('brands/bulk-destroy', [BrandController::class, 'bulkDestroy'])->name('brands.bulk-destroy');
         Route::resource('brands', BrandController::class);
+        Route::post('customers/bulk-destroy', [CustomerController::class, 'bulkDestroy'])->name('customers.bulk-destroy');
         Route::resource('customers', CustomerController::class);
         Route::get('products/bulk-upload', [ProductBulkUploadController::class, 'index'])->name('products.bulk-upload.index');
         Route::get('products/bulk-upload/template', [ProductBulkUploadController::class, 'template'])->name('products.bulk-upload.template');
         Route::get('products/bulk-upload/preview-image', [ProductBulkUploadController::class, 'imagePreview'])->name('products.bulk-upload.preview-image');
         Route::post('products/bulk-upload/preview', [ProductBulkUploadController::class, 'preview'])->name('products.bulk-upload.preview');
         Route::post('products/bulk-upload/commit', [ProductBulkUploadController::class, 'commit'])->name('products.bulk-upload.commit');
+        Route::post('products/bulk-destroy', [ProductController::class, 'bulkDestroy'])->name('products.bulk-destroy');
         Route::resource('products', ProductController::class);
         Route::get('product-images', [ProductImageController::class, 'index'])->name('product-images.index');
         Route::get('product-images/create', [ProductImageController::class, 'create'])->name('product-images.create');
@@ -106,10 +111,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('product-images/{productId}', [ProductImageController::class, 'update'])->name('product-images.update');
         Route::delete('product-images/{productId}', [ProductImageController::class, 'destroy'])->name('product-images.destroy');
         Route::delete('product-images/{productId}/remove-image/{field}', [ProductImageController::class, 'removeImage'])->name('product-images.removeImage');
+        Route::post('product-images/bulk-destroy', [ProductImageController::class, 'bulkDestroy'])->name('product-images.bulk-destroy');
+        Route::post('index-banners/bulk-destroy', [IndexBannerController::class, 'bulkDestroy'])->name('index-banners.bulk-destroy');
         Route::resource('index-banners', IndexBannerController::class);
+        Route::post('offer-details/bulk-destroy', [OfferDetailController::class, 'bulkDestroy'])->name('offer-details.bulk-destroy');
         Route::resource('offer-details', OfferDetailController::class);
+        Route::post('offer-products/bulk-destroy', [OfferProductController::class, 'bulkDestroy'])->name('offer-products.bulk-destroy');
         Route::resource('offer-products', OfferProductController::class);
+        Route::post('uom-masters/bulk-destroy', [UomMasterController::class, 'bulkDestroy'])->name('uom-masters.bulk-destroy');
         Route::resource('uom-masters', UomMasterController::class);
+        Route::post('rate-masters/bulk-destroy', [RateMasterController::class, 'bulkDestroy'])->name('rate-masters.bulk-destroy');
         Route::resource('rate-masters', RateMasterController::class);
         Route::get('stock-infos', [StockInfoController::class, 'index'])->name('stock-infos.index');
         Route::get('stock-infos/create', [StockInfoController::class, 'create'])->name('stock-infos.create');
@@ -165,6 +176,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('promo-tiles/{promoTile}/edit', [AdminPromoTileController::class, 'edit'])->name('promo-tiles.edit');
         Route::put('promo-tiles/{promoTile}', [AdminPromoTileController::class, 'update'])->name('promo-tiles.update');
         Route::delete('promo-tiles/{promoTile}', [AdminPromoTileController::class, 'destroy'])->name('promo-tiles.destroy');
+        Route::post('promo-tiles/bulk-destroy', [AdminPromoTileController::class, 'bulkDestroy'])->name('promo-tiles.bulk-destroy');
         Route::get('promo-tiles/{promoTile}/products', [AdminPromoTileController::class, 'products'])->name('promo-tiles.products');
         Route::post('promo-tiles/{promoTile}/products', [AdminPromoTileController::class, 'storeProduct'])->name('promo-tiles.products.store');
         Route::delete('promo-tiles/{promoTile}/products/{productId}', [AdminPromoTileController::class, 'destroyProduct'])->name('promo-tiles.products.destroy');

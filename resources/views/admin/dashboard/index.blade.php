@@ -1,4 +1,4 @@
-﻿@extends('admin.dashboard.headerfooter')
+@extends('admin.dashboard.headerfooter')
 
 @section('content')
 <div class="main-panel">
@@ -176,7 +176,7 @@
                                                 <td>{{ $i + 1 }}</td>
                                                 <td>
                                                     <div class="d-flex align-items-center">
-                                                        <img src="{{ $img }}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:8px;border:1px solid #eee;margin-right:10px;" onerror="this.onerror=null;this.src='{{ asset('assets/admin/images/no_image.png') }}';">
+                                                        <img src="{{ $img }}" alt=" style="width:34px;height:34px;object-fit:cover;border-radius:8px;border:1px solid #eee;margin-right:10px;" onerror="this.onerror=null;this.src='{{ asset('assets/admin/images/no_image.png') }}';">
                                                         <span style="font-size:13px;">{{ $p?->product_name ?? 'Product #'.$row->product_id }}</span>
                                                     </div>
                                                 </td>
@@ -214,7 +214,7 @@
                                                 <td>{{ $i + 1 }}</td>
                                                 <td>
                                                     <div class="d-flex align-items-center">
-                                                        <img src="{{ $img }}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:8px;border:1px solid #eee;margin-right:10px;" onerror="this.onerror=null;this.src='{{ asset('assets/admin/images/no_image.png') }}';">
+                                                        <img src="{{ $img }}" alt=" style="width:34px;height:34px;object-fit:cover;border-radius:8px;border:1px solid #eee;margin-right:10px;" onerror="this.onerror=null;this.src='{{ asset('assets/admin/images/no_image.png') }}';">
                                                         <span style="font-size:13px;">{{ $p?->product_name ?? 'Product #'.$row->product_id }}</span>
                                                     </div>
                                                 </td>

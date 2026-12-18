@@ -8,6 +8,7 @@ use RuntimeException;
 
 class ProductImageController extends Controller
 {
+    use BulkDeletes;
     protected $productImageService;
 
     public function __construct(ProductImageService $productImageService)
@@ -177,5 +178,33 @@ class ProductImageController extends Controller
 
         return redirect()->route('admin.product-images.index')
             ->with('success', 'Product images deleted successfully');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $adminId = session('admin_id');
+        if (!$adminId) {
+            return redirect()->route('admin.login')->with('error', 'Please login to continue.');
+        }
+        $this->bulkAdminId = (int) $adminId;
+        return $this->runBulkDelete($request, 'admin.product-images.index');
+    }
+
+    private int $bulkAdminId = 0;
+
+    private function performBulkDelete(int $id): array
+    {
+        $product = \App\Models\Product::find($id);
+        if (!$product) {
+            return ['ok' => false, 'name' => '#' . $id, 'reason' => 'Record not found.'];
+        }
+        $name = $product->product_name ?? ('#' . $id);
+        $has = $product->single_image_1 || $product->single_image_2 || $product->single_image_3 || $product->single_image_4;
+        if (!$has) {
+            return ['ok' => false, 'name' => $name, 'reason' => 'No single images to delete.'];
+        }
+        $adminId = $this->bulkAdminId ?: (int) session('admin_id');
+        $this->productImageService->clearImages($id, $adminId);
+        return ['ok' => true, 'name' => $name];
     }
 }

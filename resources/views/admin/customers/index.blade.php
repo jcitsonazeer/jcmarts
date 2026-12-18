@@ -13,6 +13,12 @@
                                 <i class="fa fa-plus"></i> Add Customer
                             </a>
                         </div>
+                        <form id="bulk-delete-form" action="{{ route('admin.customers.bulk-destroy') }}" method="POST" class="js-bulk-delete-form mb-2">
+                            @csrf
+                            <button type="submit" class="btn btn-danger btn-sm js-bulk-delete-btn" disabled>
+                                <i class="fa fa-trash"></i> Delete Selected (<span class="js-selected-count">0</span>)
+                            </button>
+                        </form>
 
                         @if (session('success'))
                             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -45,7 +51,8 @@
                             <table class="table table-striped table-bordered">
                                 <thead class="thead-dark">
                                     <tr>
-                                        <th>ID</th>
+                                                <th width="40"><input type="checkbox" class="js-select-all" form="bulk-delete-form" title="Select all"></th>
+                                                <th>ID</th>
                                         <th>Name</th>
                                         <th>Mobile</th>
                                         <th>Verified</th>
@@ -58,7 +65,8 @@
                                 <tbody>
                                     @forelse($customers as $customer)
                                         <tr>
-                                            <td>{{ $customers->firstItem() + $loop->index }}</td>
+                                            <td><input type="checkbox" class="js-row-check" name="ids[]" value="{{ $customer->id }}" form="bulk-delete-form"></td>
+                                                    <td>{{ $customers->firstItem() + $loop->index }}</td>
                                             <td>{{ $customer->name }}</td>
                                             <td>{{ $customer->mobile_number }}</td>
                                             <td>
@@ -100,7 +108,7 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="8" class="text-center">No customers found</td>
+                                            <td colspan="9" class="text-center">No customers found</td>
                                         </tr>
                                     @endforelse
                                 </tbody>
@@ -118,4 +126,6 @@
         </div>
     </div>
 </div>
+@include('admin.partials.bulk_delete')
 @endsection
+

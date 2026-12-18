@@ -13,6 +13,12 @@
                                 <i class="fa fa-plus"></i> Add Promo Tile
                             </a>
                         </div>
+                        <form id="bulk-delete-form" action="{{ route('admin.promo-tiles.bulk-destroy') }}" method="POST" class="js-bulk-delete-form mb-2">
+                            @csrf
+                            <button type="submit" class="btn btn-danger btn-sm js-bulk-delete-btn" disabled>
+                                <i class="fa fa-trash"></i> Delete Selected (<span class="js-selected-count">0</span>)
+                            </button>
+                        </form>
 
                         @if (session('success'))
                             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -38,6 +44,7 @@
                                     <table class="table table-striped table-bordered">
                                         <thead class="thead-dark">
                                             <tr>
+                                                <th width="40"><input type="checkbox" class="js-select-all" form="bulk-delete-form" title="Select all"></th>
                                                 <th>ID</th>
                                                 <th>Image</th>
                                                 <th>Title</th>
@@ -60,6 +67,7 @@
                                                         : $defaultImage;
                                                 @endphp
                                                 <tr>
+                                                    <td><input type="checkbox" class="js-row-check" name="ids[]" value="{{ $promoTile->id }}" form="bulk-delete-form"></td>
                                                     <td>{{ $promoTiles->firstItem() + $loop->index }}</td>
                                                     <td>
                                                         <img src="{{ $tileImage }}"
@@ -110,7 +118,7 @@
                                                 </tr>
                                             @empty
                                                 <tr>
-                                                    <td colspan="11" class="text-center">
+                                                    <td colspan="12" class="text-center">
                                                         No promo tiles found
                                                     </td>
                                                 </tr>
@@ -141,4 +149,6 @@
 }
 </style>
 
+@include('admin.partials.bulk_delete')
 @endsection
+

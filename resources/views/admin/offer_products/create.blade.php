@@ -37,7 +37,7 @@
                                 <div class="col-md-6">
                                     <label>Offer Name <span class="text-danger">*</span></label>
                                     <select name="offer_id" class="form-control" required>
-                                        <option value="">Select Offer</option>
+                                        <option value=">Select Offer</option>
                                         @foreach(($offers ?? collect()) as $offer)
                                             <option value="{{ $offer->id }}" {{ (string) old('offer_id') === (string) $offer->id ? 'selected' : '' }}>
                                                 {{ $offer->offer_name }}

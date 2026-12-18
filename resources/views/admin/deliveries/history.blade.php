@@ -36,7 +36,7 @@
                                 <div class="col-md-2">
                                     <label>Delivery Person</label>
                                     <select name="delivery_person_id" class="form-control">
-                                        <option value="">All</option>
+                                        <option value=">All</option>
                                         @foreach($deliveryPersons as $person)
                                             <option value="{{ $person->id }}" {{ ($deliveryPersonId ?? '') == $person->id ? 'selected' : '' }}>
                                                 {{ $person->name }}

@@ -135,7 +135,7 @@
                                         @csrf
                                         <div class="form-group">
                                             <select name="delivery_status" class="form-control" required>
-                                                <option value="">-- Select Status --</option>
+                                                <option value=">-- Select Status --</option>
                                                 @foreach($allowedStatuses as $status)
                                                     <option value="{{ $status }}">{{ app(\App\Services\DeliveryStatusService::class)->formatStatusLabel($status) }}</option>
                                                 @endforeach

@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 
 class OfferDetailController extends Controller
 {
+    use BulkDeletes;
     protected $offerDetailService;
 
     public function __construct(OfferDetailService $offerDetailService)
@@ -101,5 +102,27 @@ class OfferDetailController extends Controller
 
         return redirect()->route('admin.offer-details.index')
             ->with('success', 'Offer deleted successfully');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        return $this->runBulkDelete($request, 'admin.offer-details.index');
+    }
+
+    private function performBulkDelete(int $id): array
+    {
+        $offer = \App\Models\OfferDetail::find($id);
+        if (!$offer) {
+            return ['ok' => false, 'name' => '#' . $id, 'reason' => 'Record not found.'];
+        }
+        $name = $offer->offer_name ?? ('#' . $id);
+        if ($this->offerDetailService->hasOfferProducts($id)) {
+            return ['ok' => false, 'name' => $name, 'reason' => 'Linked in offer products.'];
+        }
+        if ($this->offerDetailService->hasIndexBanners($id)) {
+            return ['ok' => false, 'name' => $name, 'reason' => 'Linked in index banners.'];
+        }
+        $this->offerDetailService->delete($id);
+        return ['ok' => true, 'name' => $name];
     }
 }

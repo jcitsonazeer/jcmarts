@@ -16,6 +16,13 @@
                             </a>
                         </div>
 
+                        <form id="bulk-delete-form" action="{{ route('admin.categories.bulk-destroy') }}" method="POST" class="js-bulk-delete-form mb-2">
+                            @csrf
+                            <button type="submit" class="btn btn-danger btn-sm js-bulk-delete-btn" disabled>
+                                <i class="fa fa-trash"></i> Delete Selected (<span class="js-selected-count">0</span>)
+                            </button>
+                        </form>
+
                         <!-- Success/Error Messages -->
                         @if (session('success'))
                             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -41,6 +48,7 @@
                                     <table class="table table-striped table-bordered">
                                         <thead class="thead-dark">
                                             <tr>
+                                                <th width="40"><input type="checkbox" class="js-select-all" form="bulk-delete-form" title="Select all"></th>
                                                 <th>ID</th>
                                                 <th>Category Name</th>
                                                 <th>Created By</th>
@@ -53,6 +61,7 @@
                                         <tbody>
                                             @forelse($categories as $cat)
                                                 <tr>
+                                                    <td><input type="checkbox" class="js-row-check" name="ids[]" value="{{ $cat->id }}" form="bulk-delete-form"></td>
                                           
 													<td>{{ $categories->firstItem() + $loop->index }}</td>
                                                     <td>{{ $cat->category_name }}</td>
@@ -87,7 +96,7 @@
                                                 </tr>
                                             @empty
                                                 <tr>
-                                                    <td colspan="7" class="text-center">
+                                                    <td colspan="8" class="text-center">
                                                         No categories found
                                                     </td>
                                                 </tr>
@@ -119,4 +128,5 @@
 }
 </style>
 
+@include('admin.partials.bulk_delete')
 @endsection

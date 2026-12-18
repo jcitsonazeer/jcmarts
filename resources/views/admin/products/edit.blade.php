@@ -59,7 +59,7 @@
                                     <div class="col-md-4">
                                         <label for="product-subcategory">Subcategory <span class="text-danger">*</span></label>
                                         <select id="product-subcategory" name="sub_category_id" class="form-control" required>
-                                            <option value="">Select Sub Category</option>
+                                            <option value=">Select Sub Category</option>
                                             @foreach($subCategories as $subCategory)
                                                 <option value="{{ $subCategory->id }}" data-category="{{ $subCategory->category_id }}" @selected(old('sub_category_id', $product->sub_category_id) == $subCategory->id)>
                                                     {{ $subCategory->sub_category_name }}
@@ -70,7 +70,7 @@
                                     <div class="col-md-4">
                                         <label>Brand</label>
                                         <select name="brand_id" class="form-control">
-                                            <option value="">Select Brand</option>
+                                            <option value=">Select Brand</option>
                                             @foreach($brands as $brand)
                                                 <option value="{{ $brand->id }}" {{ (string) old('brand_id', $product->brand_id) === (string) $brand->id ? 'selected' : '' }}>
                                                     {{ $brand->brand_name }}

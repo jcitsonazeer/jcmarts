@@ -45,7 +45,7 @@
                                         <div class="col-md-6">
                                             <label>Category <span class="text-danger">*</span></label>
                                             <select name="category_id" class="form-control" required>
-                                                <option value="">Select Category</option>
+                                                <option value=">Select Category</option>
                                                 @foreach($categories as $cat)
                                                     <option value="{{ $cat->id }}" {{ old('category_id', $subCategory->category_id) == $cat->id ? 'selected' : '' }}>
                                                         {{ $cat->category_name }}

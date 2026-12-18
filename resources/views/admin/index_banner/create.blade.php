@@ -66,7 +66,7 @@
                                         <div class="col-md-6">
                                             <label>Offer Name (Optional)</label>
                                             <select name="offer_details_id" class="form-control">
-                                                <option value="">Select Offer</option>
+                                                <option value=">Select Offer</option>
                                                 @foreach(($offers ?? collect()) as $offer)
                                                     <option value="{{ $offer->id }}" {{ (string) old('offer_details_id') === (string) $offer->id ? 'selected' : '' }}>
                                                         {{ $offer->offer_name }}

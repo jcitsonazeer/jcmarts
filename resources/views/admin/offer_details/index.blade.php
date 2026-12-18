@@ -13,6 +13,12 @@
                                 <i class="fa fa-plus"></i> Add Offer
                             </a>
                         </div>
+                        <form id="bulk-delete-form" action="{{ route('admin.offer-details.bulk-destroy') }}" method="POST" class="js-bulk-delete-form mb-2">
+                            @csrf
+                            <button type="submit" class="btn btn-danger btn-sm js-bulk-delete-btn" disabled>
+                                <i class="fa fa-trash"></i> Delete Selected (<span class="js-selected-count">0</span>)
+                            </button>
+                        </form>
 
                         @if (session('success'))
                             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -36,7 +42,8 @@
                             <table class="table table-striped table-bordered">
                                 <thead class="thead-dark">
                                     <tr>
-                                        <th>ID</th>
+                                                <th width="40"><input type="checkbox" class="js-select-all" form="bulk-delete-form" title="Select all"></th>
+                                                <th>ID</th>
                                         <th>Offer Name</th>
                                         <th>Status</th>
                                         <th>Created By</th>
@@ -47,7 +54,8 @@
                                 <tbody>
                                     @forelse($offers as $offer)
                                         <tr>
-											 <td>{{ $offers->firstItem() + $loop->index }}</td>
+											 <td><input type="checkbox" class="js-row-check" name="ids[]" value="{{ $offer->id }}" form="bulk-delete-form"></td>
+                                                    <td>{{ $offers->firstItem() + $loop->index }}</td>
                                             <td>{{ $offer->offer_name }}</td>
                                             <td>
                                                 @if($offer->is_active)
@@ -79,7 +87,7 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="6" class="text-center">No offers found</td>
+                                            <td colspan="7" class="text-center">No offers found</td>
                                         </tr>
                                     @endforelse
                                 </tbody>
@@ -96,4 +104,6 @@
         </div>
     </div>
 </div>
+@include('admin.partials.bulk_delete')
 @endsection
+

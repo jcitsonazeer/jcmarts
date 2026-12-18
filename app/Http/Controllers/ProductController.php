@@ -19,6 +19,7 @@ use Throwable;
 
 class ProductController extends Controller
 {
+    use BulkDeletes;
     protected $productService;
 
     public function __construct(ProductService $productService)
@@ -306,6 +307,25 @@ class ProductController extends Controller
 
         return redirect()->route('admin.products.index')
             ->with('success', 'Product deleted successfully');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        return $this->runBulkDelete($request, 'admin.products.index');
+    }
+
+    private function performBulkDelete(int $id): array
+    {
+        $product = Product::find($id);
+        if (!$product) {
+            return ['ok' => false, 'name' => '#' . $id, 'reason' => 'Record not found.'];
+        }
+        $name = $product->product_name ?? ('#' . $id);
+        if ($this->productService->hasRateMasters($id)) {
+            return ['ok' => false, 'name' => $name, 'reason' => 'This product is already added in rate master.'];
+        }
+        $this->productService->delete($id);
+        return ['ok' => true, 'name' => $name];
     }
 
     private function rateRules(): array

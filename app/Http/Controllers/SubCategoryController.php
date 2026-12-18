@@ -9,6 +9,7 @@ use RuntimeException;
 
 class SubCategoryController extends Controller
 {
+    use BulkDeletes;
     protected $subCategoryService;
 
     public function __construct(SubCategoryService $subCategoryService)
@@ -121,5 +122,26 @@ class SubCategoryController extends Controller
 
         return redirect()->route('admin.sub-categories.index')
             ->with('success', 'Sub category deleted successfully');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        return $this->runBulkDelete($request, 'admin.sub-categories.index');
+    }
+
+    private function performBulkDelete(int $id): array
+    {
+        $sub = \App\Models\SubCategory::find($id);
+        if (!$sub) {
+            return ['ok' => false, 'name' => '#' . $id, 'reason' => 'Record not found.'];
+        }
+
+        $name = $sub->sub_category_name ?? ('#' . $id);
+        if ($this->subCategoryService->hasProducts($id)) {
+            return ['ok' => false, 'name' => $name, 'reason' => 'This sub category is added in products.'];
+        }
+
+        $this->subCategoryService->delete($id);
+        return ['ok' => true, 'name' => $name];
     }
 }

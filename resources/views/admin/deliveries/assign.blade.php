@@ -82,13 +82,13 @@
                                         <div class="form-group">
                                             <label>Select Delivery Person <span class="text-danger">*</span></label>
                                             <select name="delivery_person_id" class="form-control" required>
-                                                <option value="">-- Select Delivery Person --</option>
+                                                <option value=">-- Select Delivery Person --</option>
                                                 @forelse($availablePersons as $person)
                                                     <option value="{{ $person->id }}" {{ old('delivery_person_id') == $person->id ? 'selected' : '' }}>
                                                         {{ $person->name }} ({{ $person->mobile }}) - {{ $person->vehicle_type ?? 'N/A' }} {{ $person->vehicle_number ?? '' }}
                                                     </option>
                                                 @empty
-                                                    <option value="" disabled>No available delivery persons</option>
+                                                    <option value=" disabled>No available delivery persons</option>
                                                 @endforelse
                                             </select>
                                         </div>

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 
 class OfferProductController extends Controller
 {
+    use BulkDeletes;
     protected $offerProductService;
 
     public function __construct(OfferProductService $offerProductService)
@@ -114,5 +115,21 @@ class OfferProductController extends Controller
 
         return redirect()->route('admin.offer-products.index')
             ->with('success', 'Offer product deleted successfully');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        return $this->runBulkDelete($request, 'admin.offer-products.index');
+    }
+
+    private function performBulkDelete(int $id): array
+    {
+        $row = \App\Models\OfferProduct::with(['offer', 'product'])->find($id);
+        if (!$row) {
+            return ['ok' => false, 'name' => '#' . $id, 'reason' => 'Record not found.'];
+        }
+        $name = ($row->offer ? $row->offer->offer_name : 'Offer') . ' / ' . ($row->product ? $row->product->product_name : 'Product');
+        $this->offerProductService->delete($id);
+        return ['ok' => true, 'name' => $name];
     }
 }

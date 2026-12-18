@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
+    use BulkDeletes;
     protected $categoryService;
 
     public function __construct(CategoryService $categoryService)
@@ -87,5 +88,27 @@ class CategoryController extends Controller
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Category deleted successfully');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        return $this->runBulkDelete($request, 'admin.categories.index');
+    }
+
+    private function performBulkDelete(int $id): array
+    {
+        $category = \App\Models\Category::find($id);
+        if (!$category) {
+            return ['ok' => false, 'name' => '#' . $id, 'reason' => 'Record not found.'];
+        }
+
+        $name = $category->category_name ?? ('#' . $id);
+
+        if ($this->categoryService->hasSubCategories($id)) {
+            return ['ok' => false, 'name' => $name, 'reason' => 'This category has sub categories.'];
+        }
+
+        $this->categoryService->delete($id);
+        return ['ok' => true, 'name' => $name];
     }
 }
