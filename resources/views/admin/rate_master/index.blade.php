@@ -1,4 +1,4 @@
-@extends('admin.dashboard.headerfooter')
+﻿@extends('admin.dashboard.headerfooter')
 
 @section('content')
 <div class="main-panel">
@@ -75,7 +75,7 @@
                                             <td>{{ $rate->selling_price }}</td>
                                             <td>{{ $rate->offer_percentage }}</td>
                                             <td>{{ $rate->final_price }}</td>
-                                            <td>{{ $rate->stock_revalue_count ?? 'â€”' }}</td>
+                                            <td>{{ $rate->stock_revalue_count ?? '-' }}</td>
                                             <td>{{ $rate->latestStockInfo ? $rate->latestStockInfo->current_stock : 0 }}</td>
                                             <td>{{ $rate->soldout_status ?? 'NO' }}</td>
                                             <td>{{ $rate->stock_dependent ?? 'NO' }}</td>
