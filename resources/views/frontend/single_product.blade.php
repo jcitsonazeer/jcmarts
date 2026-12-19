@@ -1,3 +1,21 @@
+@php
+    $metaTitle = !empty($product->meta_title) ? $product->meta_title : ($product->product_name . ' - JcMarts');
+    $metaDescriptionSource = !empty($product->meta_description)
+        ? $product->meta_description
+        : trim(preg_replace('/\s+/', ' ', strip_tags((string) $product->description)));
+    $metaDescription = $metaDescriptionSource !== ''
+        ? \Illuminate\Support\Str::limit($metaDescriptionSource, 160, '')
+        : ($product->product_name . ' - Buy online at JcMarts');
+    $metaKeywords = !empty($product->meta_keywords)
+        ? $product->meta_keywords
+        : collect([
+            $product->product_name,
+            optional($product->brand)->brand_name,
+            optional($product->subCategory)->sub_category_name,
+            'JcMarts',
+        ])->filter()->implode(', ');
+    $canonicalUrl = route('frontend.single_product', ['product_id' => $product->id]);
+@endphp
 @include('frontend.header')
 <div class="content-top-breadcum">
 
@@ -150,7 +168,7 @@
 </div>
         <div class="prodbottominfo">
     <ul class="list-unstyled">                    
-                    <li data-toggle="tooltip" title="Worldwide Shipping">
+                    <li data-toggle="tooltip" title="Easy Delivery">
                       <img src="{{ asset('assets/frontend/images/world.png') }}" alt=""> 
                     </li>
                     <li data-toggle="tooltip" title="100% Original Product">
@@ -159,7 +177,7 @@
                     <li data-toggle="tooltip" title="Best Price Guaranteed">
                       <img src="{{ asset('assets/frontend/images/inquire.png') }}" alt=""> 
                     </li>
-                     <li title="COD Available in India" data-toggle="tooltip">
+                     <li title="Online Payment" data-toggle="tooltip">
                        <img src="{{ asset('assets/frontend/images/cod.png') }}" alt=""> 
                     </li>
                 </ul>

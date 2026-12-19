@@ -73,6 +73,9 @@ class ProductController extends Controller
             ...$this->rateRules(),
             'description' => 'nullable|string|max:1000',
             'warranty_info' => 'nullable|string|max:500',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string',
+            'meta_keywords' => 'nullable|string',
             'is_active' => 'required|boolean',
         ], [
             'product_image.max' => 'The product image must not be larger than 600 KB.',
@@ -216,6 +219,9 @@ class ProductController extends Controller
             ...$this->rateRules(),
             'description' => 'nullable|string|max:1000',
             'warranty_info' => 'nullable|string|max:500',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string',
+            'meta_keywords' => 'nullable|string',
             'is_active' => 'required|boolean',
         ], [
             'product_image.max' => 'The product image must not be larger than 600 KB.',

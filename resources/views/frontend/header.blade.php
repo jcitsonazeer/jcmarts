@@ -2,7 +2,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<title>JcMarts</title>
+<title>{{ $metaTitle ?? 'JcMarts' }}</title>
+@if(!empty($metaDescription))
+<meta name="description" content="{{ $metaDescription }}">
+@endif
+@if(!empty($metaKeywords))
+<meta name="keywords" content="{{ $metaKeywords }}">
+@endif
+@if(!empty($canonicalUrl))
+<link rel="canonical" href="{{ $canonicalUrl }}">
+@endif
 
 <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>

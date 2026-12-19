@@ -39,6 +39,9 @@ class ProductBulkUploadService
         'single_image_2',
         'single_image_3',
         'single_image_4',
+        'meta_title',
+        'meta_description',
+        'meta_keywords',
     ];
 
     public const IMAGE_FIELDS = [
@@ -68,7 +71,8 @@ class ProductBulkUploadService
         fputcsv($out, [
             'Sample Product', 'Grocery', 'Rice', 'Brand A', 'Description', '1 Year', '1',
             'KG', '1 KG', '100.00', '120.00', '10', '', 'NO', 'YES', '1', '50', '',
-            'sample_main.jpg', 'sample_1.jpg', 'sample_2.jpg', '', ''
+            'sample_main.jpg', 'sample_1.jpg', 'sample_2.jpg', '', '',
+            'Sample Meta Title', 'Sample meta description', 'sample, keywords'
         ]);
         rewind($out);
         $csv = stream_get_contents($out);
@@ -356,6 +360,9 @@ class ProductBulkUploadService
             $stockRevalueCount = $this->blankToNull($row['stock_revalue_count'] ?? null);
             $description = trim((string) ($row['description'] ?? ''));
             $warrantyInfo = trim((string) ($row['warranty_info'] ?? ''));
+            $metaTitle = trim((string) ($row['meta_title'] ?? ''));
+            $metaDescription = trim((string) ($row['meta_description'] ?? ''));
+            $metaKeywords = trim((string) ($row['meta_keywords'] ?? ''));
 
             if ($productName === '') $errors[] = 'product_name is required.';
             if ($subCategoryName === '') $errors[] = 'sub_category_name is required.';
@@ -375,6 +382,7 @@ class ProductBulkUploadService
             if (strlen($productName) > 150) $errors[] = 'product_name must be <= 150 characters.';
             if (strlen($description) > 1000) $errors[] = 'description must be <= 1000 characters.';
             if (strlen($warrantyInfo) > 500) $errors[] = 'warranty_info must be <= 500 characters.';
+            if (strlen($metaTitle) > 255) $errors[] = 'meta_title must be <= 255 characters.';
 
             $subCategoryId = null;
             $resolvedCategoryName = $categoryName;
@@ -431,6 +439,11 @@ class ProductBulkUploadService
                     if ($prev) {
                         if ($prev['sub_category_id'] !== $subCategoryId && $subCategoryId !== null) $errors[] = 'Product "' . $productName . '" conflicts with row ' . $first . ' (different subcategory).';
                         if (($prev['brand_id'] ?? null) !== $brandId) $errors[] = 'Product "' . $productName . '" conflicts with row ' . $first . ' (different brand).';
+                        if (trim((string) ($prev['description'] ?? '')) !== $description) $errors[] = 'Product "' . $productName . '" conflicts with row ' . $first . ' (different description).';
+                        if (trim((string) ($prev['warranty_info'] ?? '')) !== $warrantyInfo) $errors[] = 'Product "' . $productName . '" conflicts with row ' . $first . ' (different warranty_info).';
+                        if (trim((string) ($prev['meta_title'] ?? '')) !== $metaTitle) $errors[] = 'Product "' . $productName . '" conflicts with row ' . $first . ' (different meta_title).';
+                        if (trim((string) ($prev['meta_description'] ?? '')) !== $metaDescription) $errors[] = 'Product "' . $productName . '" conflicts with row ' . $first . ' (different meta_description).';
+                        if (trim((string) ($prev['meta_keywords'] ?? '')) !== $metaKeywords) $errors[] = 'Product "' . $productName . '" conflicts with row ' . $first . ' (different meta_keywords).';
                         foreach (self::IMAGE_FIELDS as $imgField) {
                             $prevImg = trim((string) ($prev[$imgField] ?? ''));
                             $curImg = trim((string) ($row[$imgField] ?? $row[$imgField . '_path'] ?? ''));
@@ -498,6 +511,9 @@ class ProductBulkUploadService
                 'brand_id' => $brandId,
                 'description' => $description,
                 'warranty_info' => $warrantyInfo,
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDescription,
+                'meta_keywords' => $metaKeywords,
                 'is_active' => $isActive ? 1 : 0,
                 'primary_uom' => $primaryUom,
                 'secondary_uom' => $secondaryUom,
@@ -564,6 +580,9 @@ class ProductBulkUploadService
                     'product_image' => $mainImageFile,
                     'description' => $row['description'] !== '' ? $row['description'] : null,
                     'warranty_info' => $row['warranty_info'] !== '' ? $row['warranty_info'] : null,
+                    'meta_title' => ($row['meta_title'] ?? '') !== '' ? $row['meta_title'] : null,
+                    'meta_description' => ($row['meta_description'] ?? '') !== '' ? $row['meta_description'] : null,
+                    'meta_keywords' => ($row['meta_keywords'] ?? '') !== '' ? $row['meta_keywords'] : null,
                     'is_active' => $row['is_active'],
                 ], $adminId);
 

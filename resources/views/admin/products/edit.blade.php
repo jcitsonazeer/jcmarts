@@ -59,7 +59,7 @@
                                     <div class="col-md-4">
                                         <label for="product-subcategory">Subcategory <span class="text-danger">*</span></label>
                                         <select id="product-subcategory" name="sub_category_id" class="form-control" required>
-                                            <option value=">Select Sub Category</option>
+                                            <option value="">Select Sub Category</option>
                                             @foreach($subCategories as $subCategory)
                                                 <option value="{{ $subCategory->id }}" data-category="{{ $subCategory->category_id }}" @selected(old('sub_category_id', $product->sub_category_id) == $subCategory->id)>
                                                     {{ $subCategory->sub_category_name }}
@@ -70,7 +70,7 @@
                                     <div class="col-md-4">
                                         <label>Brand</label>
                                         <select name="brand_id" class="form-control">
-                                            <option value=">Select Brand</option>
+                                            <option value="">Select Brand</option>
                                             @foreach($brands as $brand)
                                                 <option value="{{ $brand->id }}" {{ (string) old('brand_id', $product->brand_id) === (string) $brand->id ? 'selected' : '' }}>
                                                     {{ $brand->brand_name }}
@@ -181,6 +181,31 @@
                             <section id="product-panel-pricing" data-product-panel>
                                 @include('admin.products.unit-pricing')
                             </section>
+
+                            <div class="card mt-3 mb-3">
+                                <div class="card-header p-2">
+                                    <a href="#seoSection" data-toggle="collapse" class="d-block" style="color: inherit; text-decoration: none;">
+                                        <strong>Search Engine Listing / SEO</strong>
+                                        <small class="text-muted ml-2">(optional)</small>
+                                    </a>
+                                </div>
+                                <div id="seoSection" class="collapse {{ old('meta_title', $product->meta_title) || old('meta_description', $product->meta_description) || old('meta_keywords', $product->meta_keywords) ? 'show' : '' }}">
+                                    <div class="card-body">
+                                        <div class="form-group">
+                                            <label>Meta Title</label>
+                                            <input type="text" name="meta_title" class="form-control" value="{{ old('meta_title', $product->meta_title) }}" maxlength="255" placeholder="Enter meta title">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Meta Description</label>
+                                            <textarea name="meta_description" class="form-control" rows="2" placeholder="Enter meta description">{{ old('meta_description', $product->meta_description) }}</textarea>
+                                        </div>
+                                        <div class="form-group mb-0">
+                                            <label>Meta Keywords</label>
+                                            <input type="text" name="meta_keywords" class="form-control" value="{{ old('meta_keywords', $product->meta_keywords) }}" placeholder="keyword1, keyword2, keyword3">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
                             <div class="border-top py-2 bg-white" style="position: sticky; bottom: 0; z-index: 2;">
                                 <div>

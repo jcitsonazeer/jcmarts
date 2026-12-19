@@ -33,6 +33,7 @@
                             <ol class="mb-0 pl-3">
                                 <li>Download the template and fill product rows (one row per product + UOM/rate). Put image file names in the image columns (e.g. <code>apple.jpg</code>).</li>
                                 <li>Put all referenced images inside one ZIP file (jpg/jpeg/png, max 600 KB each) and upload it with the Excel/CSV.</li>
+                                <li>Optional SEO fields (<code>meta_title</code>, <code>meta_description</code>, <code>meta_keywords</code>) can be filled in the same row.</li>
                                 <li>Click <strong>Validate &amp; Preview</strong>. The system checks data + images and shows actual image previews. No data is saved yet.</li>
                                 <li>If there are no errors, click <strong>Proceed to Upload</strong>. If there are errors, fix the file/ZIP and re-upload.</li>
                             </ol>
@@ -89,6 +90,9 @@
                                     <tr><td>stock_revalue_count</td><td>No</td><td>Integer (optional).</td></tr>
                                     <tr><td>product_image</td><td>No</td><td>Main image filename in ZIP (jpg/jpeg/png, max 600 KB).</td></tr>
                                     <tr><td>single_image_1..4</td><td>No</td><td>Additional image filenames in ZIP (jpg/jpeg/png, max 600 KB each).</td></tr>
+                                    <tr><td>meta_title</td><td>No</td><td>SEO meta title (max 255 chars).</td></tr>
+                                    <tr><td>meta_description</td><td>No</td><td>SEO meta description.</td></tr>
+                                    <tr><td>meta_keywords</td><td>No</td><td>SEO meta keywords.</td></tr>
                                 </tbody>
                             </table>
                         </div>

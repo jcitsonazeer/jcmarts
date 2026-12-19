@@ -45,6 +45,9 @@
                                 </tr>
                                 <tr><th>Description</th><td>{{ $product->description ?: '-' }}</td></tr>
                                 <tr><th>Warranty Info</th><td>{{ $product->warranty_info ?: '-' }}</td></tr>
+                                <tr><th>Meta Title</th><td>{{ $product->meta_title ?: '-' }}</td></tr>
+                                <tr><th>Meta Description</th><td>{{ $product->meta_description ?: '-' }}</td></tr>
+                                <tr><th>Meta Keywords</th><td>{{ $product->meta_keywords ?: '-' }}</td></tr>
                                 <tr><th>Status</th><td>{{ $product->is_active ? 'Active' : 'Inactive' }}</td></tr>
                                 <tr><th>Created By</th><td>{{ $product->createdBy ? $product->createdBy->admin_username : '-' }}</td></tr>
                                 <tr><th>Created Date</th><td>{{ $product->created_date ? date('d-m-Y H:i', strtotime($product->created_date)) : '-' }}</td></tr>
