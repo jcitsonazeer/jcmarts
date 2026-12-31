@@ -10,6 +10,7 @@
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h4 class="card-title">Product Management</h4>
                             <div>
+                                <a href="{{ route('admin.products.bulk-update.index') }}" class="btn btn-primary mr-2">Bulk Price &amp; Stock Update</a>
                                 <a href="{{ route('admin.products.bulk-upload.index') }}" class="btn btn-success mr-2">
                                     <i class="fa fa-upload"></i> Bulk Upload
                                 </a>

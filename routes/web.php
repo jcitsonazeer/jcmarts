@@ -33,6 +33,7 @@ use App\Http\Controllers\AdminDeliveryChargeController;
 use App\Http\Controllers\FrontendPageController;
 use App\Http\Controllers\AdminPromoTileController;
 use App\Http\Controllers\ProductBulkUploadController;
+use App\Http\Controllers\ProductBulkUpdateController;
 use App\Http\Controllers\AdminDashboardController;
 
 Route::get('/', [FrontendController::class, 'index'])->name('frontend.home');
@@ -97,6 +98,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('brands', BrandController::class);
         Route::post('customers/bulk-destroy', [CustomerController::class, 'bulkDestroy'])->name('customers.bulk-destroy');
         Route::resource('customers', CustomerController::class);
+        Route::get('products/bulk-update', [ProductBulkUpdateController::class, 'index'])->name('products.bulk-update.index');
+        Route::post('products/bulk-update/export', [ProductBulkUpdateController::class, 'export'])->name('products.bulk-update.export');
+        Route::post('products/bulk-update/preview', [ProductBulkUpdateController::class, 'preview'])->name('products.bulk-update.preview');
+        Route::post('products/bulk-update/commit', [ProductBulkUpdateController::class, 'commit'])->name('products.bulk-update.commit');
         Route::get('products/bulk-upload', [ProductBulkUploadController::class, 'index'])->name('products.bulk-upload.index');
         Route::get('products/bulk-upload/template', [ProductBulkUploadController::class, 'template'])->name('products.bulk-upload.template');
         Route::get('products/bulk-upload/preview-image', [ProductBulkUploadController::class, 'imagePreview'])->name('products.bulk-upload.preview-image');
