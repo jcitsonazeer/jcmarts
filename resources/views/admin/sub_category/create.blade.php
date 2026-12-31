@@ -44,41 +44,6 @@
                                             </select>
                                         </div>
                                         <div class="col-md-6">
-                                            <label>Sub Category Name <span class="text-danger">*</span></label>
-                                            <input type="text"
-                                                   name="sub_category_name"
-                                                   class="form-control {{ $errors->has('sub_category_name') ? 'is-invalid' : '' }}"
-                                                   placeholder="Enter Sub Category Name"
-                                                   value="{{ old('sub_category_name') }}"
-                                                   required>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group row">
-                                        <div class="col-md-6">
-                                            <label>Sub Category Image</label>
-                                            @php
-                                                $defaultImage = asset('assets/admin/images/no_image.png');
-                                            @endphp
-                                            <input type="file"
-                                                   id="sub_category_image_input"
-                                                   name="sub_category_image"
-                                                   class="form-control {{ $errors->has('sub_category_image') ? 'is-invalid' : '' }}"
-                                                   accept=".jpg,.jpeg,.png,image/jpeg,image/png">
-                                            <small class="text-muted d-block">Allowed: JPG, JPEG, PNG (max 600 KB)</small>
-                                            <small class="text-muted">Preview and upload size: 180 x 135 px</small>
-                                            @error('sub_category_image')
-                                                <span class="text-danger d-block">{{ $message }}</span>
-                                            @enderror
-                                            <div class="mt-2">
-                                                <img id="sub_category_image_preview"
-                                                     src="{{ $defaultImage }}"
-                                                     alt="Sub Category Preview"
-                                                     style="width: 180px; height: 135px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd;"
-                                                     onerror="this.onerror=null;this.src='{{ $defaultImage }}';">
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
                                             <label>Created By</label>
                                             <input type="text"
                                                    class="form-control"
@@ -86,6 +51,40 @@
                                                    disabled>
                                         </div>
                                     </div>
+
+                                    @php
+                                        $defaultImage = asset('assets/admin/images/no_image.png');
+                                        $names = array_values((array) old('sub_category_name', [''])) ?: [''];
+                                    @endphp
+                                    <div class="row d-none d-md-flex mb-1">
+                                        <div class="col-md-4">Sub Category Name <span class="text-danger">*</span></div>
+                                        <div class="col-md-8">Sub Category Image</div>
+                                    </div>
+                                    <div id="sub-category-rows">
+                                        @foreach ($names as $index => $name)
+                                            <div class="row align-items-center border-top py-2">
+                                                <div class="col-md-4 mb-2 mb-md-0">
+                                                    <input type="text" name="sub_category_name[{{ $index }}]" class="form-control"
+                                                           aria-label="Sub Category Name" placeholder="Enter Sub Category Name"
+                                                           maxlength="100" value="{{ is_string($name) ? $name : '' }}" required>
+                                                </div>
+                                                <div class="col-md-8 d-flex align-items-center">
+                                                    <input type="file" name="sub_category_image[{{ $index }}]" class="form-control p-1"
+                                                           aria-label="Sub Category Image" style="min-width: 0"
+                                                           accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                                                    <img class="mx-2 rounded border flex-shrink-0" src="{{ $defaultImage }}"
+                                                         alt="Sub Category Preview" width="56" height="42" style="object-fit: contain">
+                                                    @if ($loop->first)
+                                                        <button type="button" id="add-sub-category" class="btn btn-sm btn-outline-primary text-nowrap">
+                                                            <i class="fa fa-plus"></i> Add More
+                                                        </button>
+                                                    @endif
+                                                    <button type="button" class="btn btn-sm btn-outline-danger remove-row" @if ($loop->first) hidden @endif>Remove</button>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <small class="text-muted d-block mb-3">JPG, JPEG or PNG up to 600 KB per image. Upload size 180 &times; 135 px.</small>
 
                                     <div class="form-group row">
                                         <div class="col-12">
@@ -117,15 +116,48 @@
 
 @push('scripts')
 <script>
-    const subCategoryImageInput = document.getElementById('sub_category_image_input');
-    const subCategoryPreviewImage = document.getElementById('sub_category_image_preview');
+    const rows = document.getElementById('sub-category-rows');
+    const template = rows.firstElementChild.cloneNode(true);
+    template.querySelector('#add-sub-category').remove();
+    let nextIndex = rows.children.length;
+
+    document.getElementById('add-sub-category').onclick = function () {
+        const row = template.cloneNode(true);
+        const name = row.querySelector('input[type="text"]');
+        name.name = 'sub_category_name[' + nextIndex + ']';
+        name.defaultValue = '';
+        name.value = '';
+        row.querySelector('input[type="file"]').name = 'sub_category_image[' + nextIndex + ']';
+        row.querySelector('.remove-row').hidden = false;
+        nextIndex++;
+        rows.appendChild(row);
+        name.focus();
+    };
+
+    rows.addEventListener('click', function (event) {
+        if (event.target.classList.contains('remove-row')) {
+            event.target.closest('.row').remove();
+        }
+    });
+
+    rows.closest('form').addEventListener('reset', function () {
+        while (rows.children.length > 1) {
+            rows.lastElementChild.remove();
+        }
+        rows.querySelector('img').src = defaultPreviewImage;
+    });
+
     const previewWidth = 180;
     const previewHeight = 135;
     const defaultPreviewImage = @json($defaultImage);
 
-    subCategoryImageInput?.addEventListener('change', function (event) {
+    rows.addEventListener('change', function (event) {
+        if (event.target.type !== 'file') return;
+        const subCategoryImageInput = event.target;
+        const subCategoryPreviewImage = event.target.closest('.row').querySelector('img');
         const file = event.target.files && event.target.files[0];
         if (!file) {
+            subCategoryPreviewImage.src = defaultPreviewImage;
             return;
         }
 
@@ -154,57 +186,58 @@
         reader.onload = function (loadEvent) {
             const image = new Image();
 
-image.onload = function () {
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('2d');
+            image.onload = function () {
+                if (subCategoryImageInput.files[0] !== file) return;
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
 
-    canvas.width = previewWidth;
-    canvas.height = previewHeight;
+                canvas.width = previewWidth;
+                canvas.height = previewHeight;
 
-    const sourceRatio = image.width / image.height;
-    const targetRatio = previewWidth / previewHeight;
+                const sourceRatio = image.width / image.height;
+                const targetRatio = previewWidth / previewHeight;
 
-    let sourceX = 0;
-    let sourceY = 0;
-    let sourceWidth = image.width;
-    let sourceHeight = image.height;
+                let sourceX = 0;
+                let sourceY = 0;
+                let sourceWidth = image.width;
+                let sourceHeight = image.height;
 
-    if (sourceRatio > targetRatio) {
-        sourceWidth = image.height * targetRatio;
-        sourceX = (image.width - sourceWidth) / 2;
-    } else {
-        sourceHeight = image.width / targetRatio;
-        sourceY = (image.height - sourceHeight) / 2;
-    }
+                if (sourceRatio > targetRatio) {
+                    sourceWidth = image.height * targetRatio;
+                    sourceX = (image.width - sourceWidth) / 2;
+                } else {
+                    sourceHeight = image.width / targetRatio;
+                    sourceY = (image.height - sourceHeight) / 2;
+                }
 
-    context.drawImage(
-        image,
-        sourceX, sourceY, sourceWidth, sourceHeight,
-        0, 0, previewWidth, previewHeight
-    );
+                context.drawImage(
+                    image,
+                    sourceX, sourceY, sourceWidth, sourceHeight,
+                    0, 0, previewWidth, previewHeight
+                );
 
-    // Preserve original format instead of hardcoding jpeg
-    const isPng = file.type === 'image/png';
-    const outputType = isPng ? 'image/png' : 'image/jpeg';
-    const outputExt = isPng ? '.png' : '.jpg';
-    const quality = isPng ? undefined : 0.9; // PNG toBlob ignores quality arg anyway
+                // Preserve original format instead of hardcoding jpeg
+                const isPng = file.type === 'image/png';
+                const outputType = isPng ? 'image/png' : 'image/jpeg';
+                const outputExt = isPng ? '.png' : '.jpg';
+                const quality = isPng ? undefined : 0.9; // PNG toBlob ignores quality arg anyway
 
-    subCategoryPreviewImage.src = canvas.toDataURL(outputType, quality);
+                subCategoryPreviewImage.src = canvas.toDataURL(outputType, quality);
 
-    canvas.toBlob(function (blob) {
-        if (!blob) return;
+                canvas.toBlob(function (blob) {
+                    if (!blob || subCategoryImageInput.files[0] !== file) return;
 
-        const resizedFile = new File(
-            [blob],
-            file.name.replace(/\.[^.]+$/, '') + outputExt,
-            { type: outputType }
-        );
+                    const resizedFile = new File(
+                        [blob],
+                        file.name.replace(/\.[^.]+$/, '') + outputExt,
+                        { type: outputType }
+                    );
 
-        const dataTransfer = new DataTransfer();
-        dataTransfer.items.add(resizedFile);
-        subCategoryImageInput.files = dataTransfer.files;
-    }, outputType, quality);
-};
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(resizedFile);
+                    subCategoryImageInput.files = dataTransfer.files;
+                }, outputType, quality);
+            };
 
             image.src = loadEvent.target.result;
         };

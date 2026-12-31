@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Services\SubCategoryService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -34,17 +36,36 @@ class SubCategoryController extends Controller
 
     public function store(Request $request)
     {
-        $request->merge([
-            'sub_category_name' => Str::title(trim((string) $request->sub_category_name)),
-        ]);
+        // Also accept the original single-name form.
+        $names = $request->input('sub_category_name');
+        $images = $request->file('sub_category_image', []);
+        if (!is_array($names)) {
+            $names = [$names];
+        }
+        if (!is_array($images)) {
+            $images = [$images];
+        }
 
-        $validatedData = $request->validate([
-            'category_id' => 'required|integer|exists:category,id',
-            'sub_category_name' => 'required|string|max:100|unique:sub_category,sub_category_name',
-            'sub_category_image' => 'nullable|image|mimes:jpg,jpeg,png|max:600',
+        foreach ($names as $index => $name) {
+            $names[$index] = is_string($name) ? Str::title(trim($name)) : '';
+        }
+
+        $validatedData = Validator::make([
+            'category_id' => $request->input('category_id'),
+            'sub_category_name' => $names,
+            'sub_category_image' => $images,
         ], [
-            'sub_category_image.max' => 'The sub category image must not be larger than 600 KB.',
-        ]);
+            'category_id' => 'required|integer|exists:category,id',
+            'sub_category_name' => 'required|array|min:1',
+            'sub_category_name.*' => 'required|string|max:100|distinct:ignore_case|unique:sub_category,sub_category_name',
+            'sub_category_image.*' => 'nullable|image|mimes:jpg,jpeg,png|max:600',
+        ], [
+            'sub_category_name.*.distinct' => 'Enter each sub category name only once.',
+            'sub_category_image.*.max' => 'The sub category image must not be larger than 600 KB.',
+        ], [
+            'sub_category_name.*' => 'sub category name',
+            'sub_category_image.*' => 'sub category image',
+        ])->validate();
 
         $adminId = session('admin_id');
         if (!$adminId) {
@@ -53,7 +74,15 @@ class SubCategoryController extends Controller
         }
 
         try {
-            $this->subCategoryService->create($validatedData, $adminId);
+            DB::transaction(function () use ($validatedData, $adminId) {
+                foreach ($validatedData['sub_category_name'] as $index => $name) {
+                    $this->subCategoryService->create([
+                        'category_id' => $validatedData['category_id'],
+                        'sub_category_name' => $name,
+                        'sub_category_image' => $validatedData['sub_category_image'][$index] ?? null,
+                    ], $adminId);
+                }
+            });
         } catch (RuntimeException $exception) {
             return back()
                 ->withErrors(['sub_category_image' => $exception->getMessage()])
@@ -61,7 +90,7 @@ class SubCategoryController extends Controller
         }
 
         return redirect()->route('admin.sub-categories.index')
-            ->with('success', 'Sub category created successfully');
+            ->with('success', count($names) === 1 ? 'Sub category created successfully' : 'Sub categories created successfully');
     }
 
     public function show($id)
